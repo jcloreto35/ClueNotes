@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172a25">
+  <title>Bloco de anotações · CLUE</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182820;
+      --muted: #68756e;
+      --paper: #fbfaf5;
+      --canvas: #f1f2ec;
+      --surface: #fff;
+      --line: #e5e5da;
+      --green: #23483a;
+      --accent: #be633e;
+      --field: #fbfaf5;
+      --button-bg: #e7e9e2;
+      --button-ink: #39453e;
+      --shadow: 0 12px 35px #14231b12;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #edf2ed;
+      --muted: #a4b2a9;
+      --paper: #1a2721;
+      --canvas: #101813;
+      --surface: #18231d;
+      --line: #34443a;
+      --green: #6d9b7b;
+      --accent: #e18c65;
+      --field: #121c16;
+      --button-bg: #2b3930;
+      --button-ink: #e6eee7;
+      --shadow: 0 12px 35px #00000030;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); }
+    button, input { font: inherit; }
+    .shell { width: min(100%, 860px); margin: auto; padding: 12px 16px 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 4px 12px; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 8vw, 3rem); font-weight: 600; letter-spacing: -.045em; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); cursor: pointer; font-size: .8rem; font-weight: 650; }
+    .theme-toggle:focus-visible, .reset:focus-visible { outline: 3px solid #8aaa91; outline-offset: 2px; }
+    .section { overflow: hidden; margin-top: 10px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+    .section-head { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 40px); align-items: baseline; gap: 2px; padding: 9px 8px 7px 12px; border-bottom: 1px solid var(--line); }
+    .section-head h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem; font-weight: 600; }
+    .section-head span { justify-self: center; color: var(--muted); font-size: .67rem; font-weight: 650; }
+    .item { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 40px); align-items: center; gap: 2px; min-height: 40px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); }
+    .item:last-child { border-bottom: 0; }
+    .item-name { padding-right: 6px; font-size: .87rem; }
+    .mark { position: relative; display: grid; place-items: center; width: 38px; height: 38px; justify-self: center; border: 1px solid transparent; border-radius: 10px; background: transparent; color: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .mark::before { content: ""; width: 20px; height: 20px; border: 1.5px solid #bdc6bd; border-radius: 6px; background: var(--surface); transition: background .12s, border-color .12s; }
+    .mark[aria-pressed="true"]::before { border-color: var(--green); background: var(--green); }
+    .mark[aria-pressed="true"]::after { content: ""; position: absolute; width: 6px; height: 11px; margin-top: -3px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .mark:focus-visible { outline: 3px solid #a8c5ad; outline-offset: -2px; }
+    .actions { display: flex; justify-content: flex-end; padding-top: 9px; }
+    .reset { border: 0; padding: 8px 12px; border-radius: 10px; background: var(--button-bg); color: var(--button-ink); cursor: pointer; font-size: .8rem; font-weight: 650; }
+    .reset:active { filter: brightness(.92); }
+    footer { padding: 10px 4px 0; color: var(--muted); font-size: .72rem; text-align: center; }
+    @media (min-width: 600px) {
+      .shell { padding: 24px 24px 40px; }
+      .item { grid-template-columns: minmax(0, 1fr) repeat(4, 50px); min-height: 44px; padding-left: 16px; padding-right: 12px; }
+      .section-head { grid-template-columns: minmax(0, 1fr) repeat(4, 50px); padding-left: 16px; padding-right: 12px; }
+      .mark { width: 42px; height: 42px; }
+    }
+    @media (max-width: 370px) {
+      .shell { padding-right: 10px; padding-left: 10px; }
+      .item { grid-template-columns: minmax(0, 1fr) repeat(4, 38px); gap: 1px; padding-left: 10px; padding-right: 5px; }
+      .section-head { grid-template-columns: minmax(0, 1fr) repeat(4, 38px); gap: 1px; padding-left: 10px; padding-right: 5px; }
+      .mark { width: 36px; height: 38px; }
+      .item-name { font-size: .83rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <h1>CLUE</h1>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span aria-hidden="true">☾</span><span>Modo escuro</span></button>
+    </header>
+
+    <div id="sections"></div>
+    <div class="actions"><button class="reset" id="reset" type="button">Limpar marcações</button></div>
+    <footer>Suas anotações ficam salvas somente neste aparelho.</footer>
+  </main>
+  <script>
+    const groups = [
+      { title: "Quem?", items: ["Green", "Mostarda", "Pavão", "Ameixa", "Escarlate", "White"] },
+      { title: "Qual arma?", items: ["Castiçal", "Faca", "Cano", "Revólver", "Corda", "Chave Inglesa"] },
+      { title: "Onde?", items: ["Salão de Festas", "Salão de Jogos", "Sala de Música", "Sala de Jantar", "Hall", "Cozinha", "Biblioteca", "Sala", "Escritório"] }
+    ];
+    const storageKey = "clue-notes-v1";
+    let state;
+    try { state = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { state = {}; }
+    state.marks = state.marks && typeof state.marks === "object" ? state.marks : {};
+    const themeToggle = document.querySelector("#theme-toggle");
+    function applyTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      themeToggle.setAttribute("aria-pressed", String(dark));
+      themeToggle.innerHTML = `<span aria-hidden="true">${dark ? "☀" : "☾"}</span><span>${dark ? "Modo claro" : "Modo escuro"}</span>`;
+      document.querySelector('meta[name="theme-color"]').content = dark ? "#101813" : "#f1f2ec";
+    }
+    applyTheme(Boolean(state.dark));
+    themeToggle.addEventListener("click", () => {
+      state.dark = !state.dark;
+      applyTheme(state.dark);
+      save();
+    });
+    const sectionsBox = document.querySelector("#sections");
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+    groups.forEach((group, groupIndex) => {
+      const section = document.createElement("section");
+      section.className = "section";
+      section.setAttribute("aria-labelledby", `group-${groupIndex}`);
+      const heading = document.createElement("div");
+      heading.className = "section-head";
+      heading.innerHTML = `<h2 id="group-${groupIndex}">${group.title}</h2>`;
+      for (let player = 0; player < 4; player++) {
+        const column = document.createElement("span");
+        column.textContent = `J${player + 1}`;
+        column.title = `Jogador ${player + 1}`;
+        column.setAttribute("aria-label", `Jogador ${player + 1}`);
+        heading.append(column);
+      }
+      section.append(heading);
+      group.items.forEach((label, itemIndex) => {
+        const id = `${groupIndex}-${itemIndex}`;
+        const row = document.createElement("div");
+        row.className = "item";
+        const name = document.createElement("div");
+        name.className = "item-name";
+        name.textContent = label;
+        row.append(name);
+        for (let player = 0; player < 4; player++) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "mark";
+          button.dataset.player = player;
+          button.setAttribute("aria-label", `${label}, Jogador ${player + 1}`);
+          button.setAttribute("aria-pressed", String(Boolean(state.marks[id]?.[player])));
+          button.addEventListener("click", () => {
+            state.marks[id] ||= {};
+            state.marks[id][player] = !state.marks[id][player];
+            button.setAttribute("aria-pressed", String(state.marks[id][player]));
+            save();
+          });
+          row.append(button);
+        }
+        section.append(row);
+      });
+      sectionsBox.append(section);
+    });
+    document.querySelector("#reset").addEventListener("click", () => {
+      if (!confirm("Apagar todas as marcações?")) return;
+      state.marks = {};
+      save();
+      document.querySelectorAll(".mark").forEach(button => button.setAttribute("aria-pressed", "false"));
+    });
+  </script>
+</body>
+</html>
